@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "links-resources/list",
+  "version": "0.1.0",
+  "title": "Links Resources",
+  "category": "widgets",
+  "icon": "admin-links",
+  "description": "Una lista di link con fonte.",
+  "textdomain": "links-resources",
+  "attributes": {
+    "title": { "type": "string", "default": "" },
+    "items": { "type": "array", "default": [] },
+    "openInNewTab": { "type": "boolean", "default": false }
+  },
+  "supports": { "html": false },
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

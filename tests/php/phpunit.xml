@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="bootstrap.php" failOnRisky="true" failOnWarning="true" cacheResult="false">
+  <testsuites>
+    <testsuite name="links-resources"><directory suffix="Test.php">.</directory></testsuite>
+  </testsuites>
+</phpunit>

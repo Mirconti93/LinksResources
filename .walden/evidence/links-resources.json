@@ -1,0 +1,85 @@
+{
+  "schema_version": "v1alpha2",
+  "feature": "links-resources",
+  "tasks": {
+    "1": {
+      "task_fingerprint": "sha256:06b38fdf5fbfe155a1e65313654d2a85a8c88191298568cdead5cd50620d663e",
+      "task_fingerprint_scheme": "walden/task-definition/v2",
+      "execution": {
+        "origin": "verify",
+        "policy": "verify-purity/v1",
+        "assertion_result": "passed",
+        "integrity": "pure",
+        "before_code_identity": "sha256:45ec350e71bc4a3a5f8667d032bdab6f13810083a5212bebd69c7a4dc880aa87",
+        "after_code_identity": "sha256:45ec350e71bc4a3a5f8667d032bdab6f13810083a5212bebd69c7a4dc880aa87"
+      },
+      "requirements_fingerprint": "sha256:b3036ba3919cd06b18c9446c727eae456e411e45e87ca5ef838fa8afd8656512",
+      "design_fingerprint": "sha256:56125e1670834b55cbea06ad0cc9bacb185fd88dcff654fc77bb974fc91c0a7e",
+      "tasks_fingerprint": "sha256:f639c1669d9245da0e55f8fec3017bf6484222f2e8c0170358bafeb5d0e88b23",
+      "code_identity": "sha256:45ec350e71bc4a3a5f8667d032bdab6f13810083a5212bebd69c7a4dc880aa87",
+      "tree": {
+        "commit": "610e794d5c8a629a4bd9737869d0f6eff50ad23d",
+        "paths": {
+          ".eslintrc.json": "100644:023ae664996b54348da46b014a3d2027733a9965",
+          ".github/pull_request_template.md": "100644:2186d74d44513b3525289a90b2b177ae3c22c38d",
+          ".github/workflows/validate-walden.yml": "100644:0bf33f5c795ce689d6dd4d64283c0f013acaf4cb",
+          ".gitignore": "100644:2f3ef7e29a3dc6381a9c5559c7af921e526e6bab",
+          ".nvmrc": "100644:2bd5a0a98a36cc08ada88b804d3be047e6aa5b8a",
+          ".stylelintrc.json": "100644:15b015f91f46cef33d8b42273c52e94ddee7947f",
+          ".wp-env.json": "100644:7421469add5dde8e219356175773a5bbedbc45ba",
+          "README.md": "100644:21add768c34ceb5ee55b79583aecc505a8851298",
+          "babel.config.cjs": "100644:886e80def08fd0b5c218d0543224d1559bfcbbdf",
+          "composer.json": "100644:d70052cacfa01ba1d6461cb6d906dac19531430d",
+          "jest.config.cjs": "100644:a0452d192b1baff66943eb3b6811a727bf60895e",
+          "links-resources.php": "100644:d387d84f8e2bcd5d05e9a6063940d1820ef6d4e8",
+          "package-lock.json": "100644:3a32cec418b32f0324de86ec976694046804e40b",
+          "package.json": "100644:a06c130c5460af79f098090dd3da934542026ca8",
+          "playwright.config.cjs": "100644:24537825d924fcb010a312958dda9cc04cfb9ed8",
+          "scripts/unit.mjs": "100644:6d2cae92db0ad1f1c5360db9dd899254077f0d43",
+          "scripts/verify.mjs": "100644:1eec9e85bf3a75ee5583ddae6e0610ea219c5817",
+          "src/block.json": "100644:5df4bc83b9d565270140c3c80700dcff1b400876",
+          "src/edit.js": "100644:a4426a46abfb5435b849cb30720b6ffa8d90b495",
+          "src/index.js": "100644:f4493682d5fde1cd9796eea12501f20608ae1d35",
+          "src/model.js": "100644:3a3a460f5865d87185457e7f8572ad7642806c0f",
+          "src/render.php": "100644:f8967d7a4f02da854337792010df6b2b7aa16ab1",
+          "src/style.scss": "100644:1e32c6d8bf29880b4f59b672ff9eb37a9111be3e",
+          "tests/php/bootstrap.php": "100644:5e61674d016f6ca26462769e415177be65629bdb",
+          "tests/php/phpunit.xml": "100644:04caed43e71d4def55b63919e67d8a0673a9d52f",
+          "tests/tooling/verify.test.mjs": "100644:8383cbd1ec94b82a3bb20b2bfff68c9fcf4b6b35",
+          "tests/unit/bootstrap.test.js": "100644:1181540f914ad5e4076734902e4c5295cc353fcb"
+        }
+      },
+      "statements": {
+        "scheme": "walden/statement-block/v1",
+        "fingerprints": {
+          "NFR3": "sha256:7092109f33c4a6fdf63b618193105f0a17a1b98113fd3e241e7e78bbff83a415",
+          "R1.AC1": "sha256:25695a8f52d42f786e531949fc75f899c1abbb661946fad061c1d65660d618dd",
+          "R10.AC2": "sha256:4b9bec2bf164bb7264fa5f63b17a65b973ce5ceae7ec358e3f7b93d3bd89022c",
+          "R9.AC2": "sha256:f37637b0de7a5f22c4e59473ec075e1443a7610ffc2544185d1a2b35aff6f80e"
+        }
+      },
+      "profile": {
+        "node": "v22.23.5",
+        "npm": "11.19.1",
+        "platform": "darwin/arm64",
+        "walden": "v0.16.1",
+        "wp-env": "10.10.0"
+      },
+      "steps": [
+        {
+          "command": [
+            "node",
+            "scripts/verify.mjs",
+            "bootstrap"
+          ],
+          "expected_exit": 0,
+          "actual_exit": 0,
+          "output_digest": "sha256:454a67f125bd2cff5dedb4b3277e8d79f002adb695d713049ab0493de831a312",
+          "duration_ms": 6431
+        }
+      ],
+      "result": "passed",
+      "verified_at": "2026-12-04T16:32:43Z"
+    }
+  }
+}

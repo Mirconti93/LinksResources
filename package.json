@@ -1,0 +1,32 @@
+{
+  "name": "links-resources",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blocco WordPress per link e fonti",
+  "license": "GPL-2.0-or-later",
+  "engines": { "node": ">=22", "npm": ">=10" },
+  "scripts": {
+    "build": "wp-scripts build --webpack-copy-php",
+    "start": "wp-scripts start --webpack-copy-php",
+    "lint:js": "wp-scripts lint-js src tests/unit",
+    "lint:css": "wp-scripts lint-style src/**/*.scss",
+    "test:unit": "node scripts/unit.mjs",
+    "verify:bootstrap": "node scripts/verify.mjs bootstrap",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop"
+  },
+  "overrides": { "@wordpress/private-apis": "3.3.0" },
+  "devDependencies": {
+    "@playwright/test": "1.51.1",
+    "@testing-library/react": "16.2.0",
+    "@testing-library/user-event": "14.6.1",
+    "@wordpress/block-editor": "20.2.0",
+    "@wordpress/blocks": "17.3.0",
+    "@wordpress/element": "10.3.0",
+    "@wordpress/env": "10.10.0",
+    "@wordpress/i18n": "7.3.0",
+    "@wordpress/scripts": "30.8.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

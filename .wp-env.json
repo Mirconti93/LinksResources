@@ -1,0 +1,9 @@
+{
+  "core": "WordPress/WordPress#6.3",
+  "phpVersion": "7.4",
+  "plugins": [ "." ],
+  "port": 8888,
+  "testsPort": 8889,
+  "config": { "WP_DEBUG": true, "WP_ENVIRONMENT_TYPE": "local" },
+  "env": { "tests": { "config": { "WP_ENVIRONMENT_TYPE": "local", "LINKS_RESOURCES_TEST_ENV": true } } }
+}
