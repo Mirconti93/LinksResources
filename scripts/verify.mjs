@@ -21,13 +21,13 @@ function run(command, args, options = {}) {
   return result.stdout;
 }
 function bootstrap() {
-  run(process.execPath, ['--test', 'tests/tooling/verify.test.mjs']);
+  run(process.execPath, ['--test', 'tests/tooling/verify.test.mjs', 'tests/tooling/package.test.mjs']);
   run(process.execPath, ['scripts/unit.mjs', '--runInBand', '--runTestsByPath', 'tests/unit/bootstrap.test.js']);
   run(process.execPath, ['node_modules/@wordpress/scripts/bin/wp-scripts.js', 'lint-js', 'src', 'tests/unit']);
   run(process.execPath, ['node_modules/@wordpress/scripts/bin/wp-scripts.js', 'lint-style', 'src/**/*.scss']);
   const buildRoot = join(work, 'plugin');
   cpSync(join(root, 'src'), join(buildRoot, 'src'), { recursive: true });
-  for (const file of ['package.json', 'babel.config.cjs', 'links-resources.php']) {
+  for (const file of ['package.json', 'babel.config.js', 'links-resources.php']) {
     cpSync(join(root, file), join(buildRoot, file));
   }
   symlinkSync(join(root, 'node_modules'), join(buildRoot, 'node_modules'), 'dir');
@@ -40,6 +40,7 @@ function bootstrap() {
   }
   const asset = readFileSync(join(build, 'index.asset.php'), 'utf8');
   for (const dependency of ['wp-blocks', 'wp-block-editor', 'wp-i18n']) assert(asset.includes(dependency));
+  assert(!asset.includes('react-jsx-runtime'), 'WordPress 6.3 has no react-jsx-runtime handle');
   assert(!metadata.viewScript && !metadata.script, 'No frontend JavaScript');
   const php = readFileSync(join(root, 'links-resources.php'), 'utf8');
   assert(php.includes("defined( 'ABSPATH' )"));
@@ -57,6 +58,18 @@ function testEnvironment() {
 function php() {
   testEnvironment();
   assert(/^[a-z][a-z-]*$/.test(group || ''), 'A test group is required');
+  if (group === 'compatibility') {
+    const profiles = process.env.LINKS_RESOURCES_TEST_PROFILE ? [process.env.LINKS_RESOURCES_TEST_PROFILE] : ['legacy', 'current'];
+    for (const profile of profiles) {
+      assert(['legacy', 'current'].includes(profile), 'Unknown compatibility profile');
+      console.log(`Verifying installed ZIP on ${profile}`);
+      run(process.execPath, ['scripts/package.mjs', '--verify', '--output', join(work, profile), '--groups', 'compatibility,render,library-rest,export-on-save'], {
+        env: { ...process.env, LINKS_RESOURCES_TEST_PROFILE: profile, CI: 'true', TMPDIR: work },
+      });
+    }
+    console.log('PHP compatibility VERIFIED');
+    return;
+  }
   const binary = process.env.LINKS_RESOURCES_PHP_BINARY || 'php';
   const report = run(binary, ['vendor/bin/phpunit', '-c', 'tests/php/phpunit.xml', '--group', group, '--log-junit', 'php://stdout']);
   // PHPUnit exits nonzero for failures; additionally require executed tests and no skipped/incomplete tests.
@@ -68,9 +81,10 @@ function php() {
 function e2e() {
   testEnvironment();
   assert(/^[a-z][a-z-]*$/.test(group || ''), 'An E2E suite is required');
+  assert.equal(process.env.LINKS_RESOURCES_E2E_TEST_DB, 'tests_links_resources_e2e', 'Declare the separate disposable E2E database');
   const reportPath = join(work, 'playwright.json');
   run(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', `${group}.spec.js`, '--config=playwright.config.cjs', '--reporter=json', `--output=${join(work, 'artifacts')}`], {
-    env: { ...process.env, CI: 'true', PLAYWRIGHT_JSON_OUTPUT_NAME: reportPath },
+    env: { ...process.env, LINKS_RESOURCES_TEST_DB: process.env.LINKS_RESOURCES_E2E_TEST_DB, CI: 'true', PLAYWRIGHT_JSON_OUTPUT_NAME: reportPath },
   });
   const report = json(reportPath);
   assert(report.stats.expected > 0 && !report.stats.unexpected && !report.stats.skipped && !report.stats.flaky, 'No empty, skipped or flaky E2E suites');
@@ -81,7 +95,7 @@ try {
   else if (mode === 'php') php();
   else if (mode === 'e2e') e2e();
   else if (mode === 'package') {
-    // Implemented by task 9; absence is a hard failure, never a placeholder success.
+    testEnvironment();
     run(process.execPath, ['scripts/package.mjs', '--verify', '--output', work]);
     assert(existsSync(join(work, 'links-resources.zip')), 'No plugin ZIP generated');
     console.log('PACKAGE VERIFIED');

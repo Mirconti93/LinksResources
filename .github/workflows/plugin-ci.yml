@@ -1,0 +1,73 @@
+name: Plugin checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-24.04
+    outputs:
+      pairs: ${{ steps.pairs.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - name: Unit checks and build (outside repository)
+        run: |
+          npm run test:unit -- --runInBand
+          node scripts/verify.mjs bootstrap
+      - name: Load fixed WordPress/PHP pairs
+        id: pairs
+        run: node -e 'const p=require("./tests/environment/versions.json"); console.log("value="+JSON.stringify(Object.keys(p).map(profile=>({profile}))))' >> "$GITHUB_OUTPUT"
+  compatibility:
+    needs: javascript
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.javascript.outputs.pairs) }}
+    env:
+      LINKS_RESOURCES_CONTAINER_ENGINE: docker
+      LINKS_RESOURCES_TEST_PROFILE: ${{ matrix.profile }}
+      LINKS_RESOURCES_TEST_ENV: '1'
+      LINKS_RESOURCES_TEST_DB: tests_links_resources
+      LINKS_RESOURCES_TEST_URL: http://localhost:8889
+      LINKS_RESOURCES_PHP_BINARY: ${{ github.workspace }}/scripts/php-test.sh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - name: Provision disposable database and exact native WordPress/PHP
+        run: |
+          set -euo pipefail
+          docker network create links-resources-test
+          docker run -d --name links-resources-test-db --network links-resources-test -e MARIADB_ROOT_PASSWORD=disposable-test-only -e MARIADB_DATABASE=tests_links_resources docker.io/library/mariadb:10.11.20
+          ready=0
+          for i in $(seq 1 60); do
+            if docker exec links-resources-test-db mariadb-admin ping -pdisposable-test-only --silent; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          node scripts/prepare-compatibility.mjs "$LINKS_RESOURCES_TEST_PROFILE"
+      - name: Audit locked PHP test tools
+        run: node --input-type=module -e 'import {runtime,containerName} from "./scripts/runtime.mjs"; process.stdout.write(runtime(["exec",containerName(),"composer","audit","--locked","--working-dir=/tools"]));'
+      - name: Verify installable ZIP
+        run: node scripts/verify.mjs package
+      - name: Registration, rendering, REST and explicit-save/autosave distinction
+        run: node scripts/verify.mjs php compatibility
+      - name: Clean up disposable containers
+        if: always()
+        run: |
+          docker rm -f links-resources-test-php links-resources-test-php-current links-resources-test-db 2>/dev/null || true
+# No release, upload, tag or deployment is performed by this workflow.

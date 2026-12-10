@@ -9,7 +9,11 @@ import { createEmptyItem } from '../../src/model';
 
 // Only the WordPress editor context is replaced; registration and Edit are real.
 jest.mock( '@wordpress/block-editor', () => ( {
-	useBlockProps: () => ( { className: 'wp-block-links-resources-list' } ),
+	useBlockProps: ( props ) => ( {
+		...props,
+		className: 'wp-block-links-resources-list',
+	} ),
+	InspectorControls: ( { children } ) => children,
 } ) );
 jest.mock( '../../src/style.scss', () => ( {} ) );
 
@@ -25,7 +29,7 @@ test( 'registers an insertable dynamic block with a minimal editor', () => {
 	expect( block.save() ).toBeNull();
 	render( <block.edit /> );
 	expect(
-		screen.getByText( 'Links Resources — blocco in sviluppo.' )
+		screen.getByRole( 'button', { name: 'Aggiungi link' } )
 	).toBeTruthy();
 	expect( createBlock( metadata.name ).name ).toBe( metadata.name );
 } );

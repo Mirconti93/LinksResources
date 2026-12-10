@@ -1,0 +1,4 @@
+{
+  "legacy": { "wordpress": "6.3", "php": "7.4.33", "phpImage": "docker.io/library/php:7.4.33-cli-bullseye", "testTag": "6.3.0" },
+  "current": { "wordpress": "7.2", "php": "8.4.28", "phpImage": "docker.io/library/php:8.4.28-cli-bookworm", "testTag": "7.2.0" }
+}

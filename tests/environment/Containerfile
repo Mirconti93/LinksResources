@@ -1,0 +1,14 @@
+ARG PHP_IMAGE=docker.io/library/php:7.4.33-cli-bullseye
+FROM ${PHP_IMAGE}
+ARG WORDPRESS_VERSION=6.3
+ARG WP_TESTS_VERSION=6.3.0
+# Legacy PHP uses archived repositories; maintained PHP uses its active base.
+RUN if grep -q 'VERSION_CODENAME=bullseye' /etc/os-release; then printf 'deb [check-valid-until=no] https://archive.debian.org/debian bullseye main\ndeb [check-valid-until=no] https://archive.debian.org/debian-security bullseye-security main\n' > /etc/apt/sources.list; fi && apt-get update && apt-get install -y --no-install-recommends git unzip libonig-dev libxml2-dev default-mysql-client ca-certificates && docker-php-ext-install mysqli mbstring dom && rm -rf /var/lib/apt/lists/*
+COPY --from=docker.io/library/composer:2.8.12 /usr/bin/composer /usr/local/bin/composer
+WORKDIR /tools
+COPY composer.json composer.lock /tools/
+RUN composer install --no-interaction --prefer-dist
+RUN git clone --depth 1 --branch ${WP_TESTS_VERSION} https://github.com/wp-phpunit/wp-phpunit.git /wp-tests && curl -fsSL https://wordpress.org/wordpress-${WORDPRESS_VERSION}.tar.gz | tar -xz -C /tmp && mv /tmp/wordpress /wordpress
+ENV WP_TESTS_DIR=/wp-tests WP_TESTS_PHPUNIT_POLYFILLS_PATH=/tools/vendor/yoast/phpunit-polyfills
+WORKDIR /plugin
+CMD ["sleep", "infinity"]

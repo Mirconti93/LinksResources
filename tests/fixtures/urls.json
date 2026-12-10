@@ -1,0 +1,232 @@
+[
+  {
+    "name": "confirmed example",
+    "url": "https://www.example.com/titolo-contenuto",
+    "valid": true,
+    "source": "example.com",
+    "text": "Titolo contenuto"
+  },
+  {
+    "name": "query fragment trailing slash",
+    "url": "https://news.example.com/a/ultimo-path/?x=1#parte",
+    "valid": true,
+    "source": "news.example.com",
+    "text": "Ultimo path"
+  },
+  {
+    "name": "percent encoded Unicode",
+    "url": "https://example.com/caff%C3%A8-letterario",
+    "valid": true,
+    "source": "example.com",
+    "text": "Caffè letterario"
+  },
+  {
+    "name": "Unicode initial",
+    "url": "https://example.com/%C3%A8-gi%C3%A0-Pronto",
+    "valid": true,
+    "source": "example.com",
+    "text": "È già Pronto"
+  },
+  {
+    "name": "astral Unicode initial",
+    "url": "https://example.com/%F0%90%90%A8-test",
+    "valid": true,
+    "source": "example.com",
+    "text": "𐐀 test"
+  },
+  {
+    "name": "uppercase expansion",
+    "url": "https://example.com/%C3%9F-test",
+    "valid": true,
+    "source": "example.com",
+    "text": "SS test"
+  },
+  {
+    "name": "no path",
+    "url": "https://example.com",
+    "valid": true,
+    "source": "example.com",
+    "warning": true
+  },
+  {
+    "name": "root path",
+    "url": "https://example.com/",
+    "valid": true,
+    "source": "example.com",
+    "warning": true
+  },
+  {
+    "name": "empty segments",
+    "url": "https://example.com////?title=falso#titolo",
+    "valid": true,
+    "source": "example.com",
+    "warning": true
+  },
+  {
+    "name": "multiple final slashes",
+    "url": "https://example.com/a//ultimo///",
+    "valid": true,
+    "source": "example.com",
+    "text": "Ultimo"
+  },
+  {
+    "name": "invalid percent escape",
+    "url": "https://example.com/%ZZ-test",
+    "valid": true,
+    "source": "example.com",
+    "text": "%ZZ test"
+  },
+  {
+    "name": "invalid UTF8 fallback for whole segment",
+    "url": "https://example.com/%C3%A8-%FF",
+    "valid": true,
+    "source": "example.com",
+    "text": "%C3%A8 %FF"
+  },
+  {
+    "name": "truncated escape",
+    "url": "https://example.com/test%",
+    "valid": true,
+    "source": "example.com",
+    "text": "Test%"
+  },
+  {
+    "name": "decode once",
+    "url": "https://example.com/%252D-test",
+    "valid": true,
+    "source": "example.com",
+    "text": "%2D test"
+  },
+  {
+    "name": "encoded separators selected before decoding",
+    "url": "https://example.com/a%2Fb%3Fc%23d",
+    "valid": true,
+    "source": "example.com",
+    "text": "A/b?c#d"
+  },
+  {
+    "name": "do not normalize underscores extensions or case",
+    "url": "http://example.com/un-Titolo_con.FILE",
+    "valid": true,
+    "source": "example.com",
+    "text": "Un Titolo_con.FILE"
+  },
+  {
+    "name": "do not collapse hyphens or decode plus",
+    "url": "https://example.com/a--b+c",
+    "valid": true,
+    "source": "example.com",
+    "text": "A  b+c"
+  },
+  {
+    "name": "outer whitespace",
+    "url": " \t\nhttps://www.example.com/test \r\n",
+    "valid": true,
+    "source": "example.com",
+    "text": "Test"
+  },
+  {
+    "name": "Unicode outer whitespace",
+    "url": " https://example.com/test﻿",
+    "valid": true,
+    "source": "example.com",
+    "text": "Test"
+  },
+  {
+    "name": "credentials and port",
+    "url": "https://user:secret@www.example.com:8443/test",
+    "valid": true,
+    "source": "example.com",
+    "text": "Test"
+  },
+  {
+    "name": "remove only initial www",
+    "url": "https://www.www.example.com/test",
+    "valid": true,
+    "source": "www.example.com",
+    "text": "Test"
+  },
+  {
+    "name": "keep other subdomains",
+    "url": "https://news.www.example.com/test",
+    "valid": true,
+    "source": "news.www.example.com",
+    "text": "Test"
+  },
+  {
+    "name": "case insensitive scheme and host",
+    "url": "HTTPS://WWW.EXAMPLE.COM/test",
+    "valid": true,
+    "source": "example.com",
+    "text": "Test"
+  },
+  {
+    "name": "IPv4",
+    "url": "http://127.0.0.1:8080/test",
+    "valid": true,
+    "source": "127.0.0.1",
+    "text": "Test"
+  },
+  {
+    "name": "IPv6",
+    "url": "http://[::1]:8080/test",
+    "valid": true,
+    "source": "[::1]",
+    "text": "Test"
+  },
+  {
+    "name": "local hostname without network lookup",
+    "url": "http://localhost/test",
+    "valid": true,
+    "source": "localhost",
+    "text": "Test"
+  },
+  {
+    "name": "unresolvable destination",
+    "url": "https://offline.invalid/test",
+    "valid": true,
+    "source": "offline.invalid",
+    "text": "Test"
+  },
+  {
+    "name": "encoded space in path",
+    "url": "https://example.com/hello%20world",
+    "valid": true,
+    "source": "example.com",
+    "text": "Hello world"
+  },
+  { "name": "empty", "url": "", "valid": false },
+  { "name": "whitespace only", "url": " \t\n", "valid": false },
+  { "name": "relative", "url": "/test", "valid": false },
+  { "name": "protocol relative", "url": "//example.com/test", "valid": false },
+  { "name": "missing scheme", "url": "example.com/test", "valid": false },
+  { "name": "javascript", "url": "javascript:alert(1)", "valid": false },
+  { "name": "data", "url": "data:text/html,test", "valid": false },
+  { "name": "ftp", "url": "ftp://example.com/test", "valid": false },
+  { "name": "file", "url": "file:///test", "valid": false },
+  { "name": "mailto", "url": "mailto:user@example.com", "valid": false },
+  { "name": "missing hostname", "url": "https://", "valid": false },
+  { "name": "empty authority", "url": "https://?q=test", "valid": false },
+  {
+    "name": "space in hostname",
+    "url": "https://exa mple.com/test",
+    "valid": false
+  },
+  {
+    "name": "invalid port",
+    "url": "https://example.com:99999/test",
+    "valid": false
+  },
+  { "name": "invalid IPv6", "url": "https://[::wrong]/test", "valid": false },
+  {
+    "name": "not an absolute authority URL",
+    "url": "https:example.com/test",
+    "valid": false
+  },
+  { "name": "single slash", "url": "https:/example.com/test", "valid": false },
+  {
+    "name": "backslash scheme separator",
+    "url": "https:\\example.com/test",
+    "valid": false
+  }
+]

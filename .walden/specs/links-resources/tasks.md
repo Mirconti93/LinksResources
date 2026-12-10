@@ -2,7 +2,7 @@
 walden_schema_version: v1alpha1
 status: approved
 approved_at: 2026-12-04T16:21:26Z
-last_modified: 2026-12-04T16:32:09Z
+last_modified: 2026-12-10T15:24:48Z
 approved_fingerprint: sha256:f639c1669d9245da0e55f8fec3017bf6484222f2e8c0170358bafeb5d0e88b23
 source_design_approved_at: 2026-12-04T16:16:30Z
 source_design_fingerprint: sha256:56125e1670834b55cbea06ad0cc9bacb185fd88dcff654fc77bb974fc91c0a7e
@@ -36,7 +36,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "BOOTSTRAP VERIFIED"
       covers: ["R1.AC1", "R9.AC2", "R10.AC2"]
 
-- [ ] 2. Implementare parsing URL e precompilazione con fixture condivise
+- [x] 2. Implementare parsing URL e precompilazione con fixture condivise
   - Scrivere `src/url.js` con parseResourceUrl, prefillFromUrl e validateItem; nessuna richiesta remota e nessuna mutazione del campo URL originale.
   - Coprire estrazione hostname senza www., ultimo segmento non vuoto, decodifica percentuale con fallback, sostituzione trattini, primo carattere Unicode maiuscolo, query/frammento ignorati e percorso assente.
   - Creare corpus JSON condiviso con PHP per validità HTTP/HTTPS, URL relativi, protocolli ostili, spazi esterni, credenziali, porte, IP, sottodomini e separatori insoliti. Testare la conservazione dei campi in caso di errore.
@@ -47,7 +47,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "Tests:"
       covers: ["R3.AC3", "R3.AC4", "R3.AC5", "R3.AC6", "R4.AC2", "R4.AC3", "R4.AC7", "R7.AC3"]
 
-- [ ] 3. Implementare l’editor della lista e i controlli accessibili
+- [x] 3. Implementare l’editor della lista e i controlli accessibili
   - Aggiungere titolo, lista, tre campi per voce, Aggiungi/Rimuovi, precompilazione visibile solo con URL non vuoto, toggle apertura e flag di esportazione per voce.
   - Usare aggiornamenti immutabili, mantenere ordine e isolamento fra istanze. Modificare URL non precompila automaticamente testo/fonte e modificare i campi non azzera il flag.
   - Integrare validazione inline, avvisi per percorso assente, gestione focus dopo aggiunta/rimozione e annunci screen reader. Il flag modifica soltanto gli attributi, senza richieste di esportazione.
@@ -59,7 +59,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "Tests:"
       covers: ["R1.AC1", "R1.AC2", "R1.AC3", "R2.AC1", "R2.AC2", "R2.AC3", "R2.AC4", "R3.AC1", "R3.AC2", "R3.AC7", "R3.AC8", "R4.AC1", "R4.AC4", "R4.AC5", "R8.AC1", "R8.AC2", "R8.AC3", "R9.AC1", "R9.AC2", "R9.AC3", "R9.AC9", "R10.AC1", "R10.AC2", "R10.AC14", "R10.AC19"]
 
-- [ ] 4. Implementare rendering PHP sicuro e stili minimi
+- [x] 4. Implementare rendering PHP sicuro e stili minimi
   - Aggiungere validazione server e renderer dinamico: titolo facoltativo, lista semantica, testo collegato e fonte fra parentesi; filtro delle voci incomplete e nessun output se la lista è vuota.
   - Verificare tipi annidati, HTTP/HTTPS e href sicuri; applicare escaping all’emissione. Eseguire il corpus URL comune nei due linguaggi e correggere eventuali divergenze, senza cambiare il perimetro approvato.
   - Toggle disattivato senza target; attivato con _blank, noopener/noreferrer e avviso accessibile. CSS essenziale e nessuno script frontend.
@@ -72,7 +72,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "PHP render VERIFIED"
       covers: ["R4.AC6", "R6.AC1", "R6.AC2", "R6.AC3", "R6.AC4", "R6.AC5", "R6.AC6", "R7.AC1", "R7.AC2", "R8.AC4", "R8.AC5", "R9.AC4", "R9.AC7", "R9.AC8", "R11.AC6"]
 
-- [ ] 5. Implementare schema, repository e deduplicazione della libreria
+- [x] 5. Implementare schema, repository e deduplicazione della libreria
   - Creare tabella per sito, migrazione versionata con dbDelta e opzione interna schema; mantenere i dati alla disattivazione/disinstallazione e rifiutare l’attivazione network-wide non supportata.
   - Implementare validazione delle terne complete, trim coerente, fingerprint SHA-256 con indice univoco e gestione dei conflitti confrontando i valori effettivi; nessun aggiornamento distruttivo di copie esistenti.
   - Implementare ricerca sui tre campi, paginazione a 20, ordine ID decrescente e conteggi, con query preparate ed escaping LIKE.
@@ -85,7 +85,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "PHP library-db VERIFIED"
       covers: ["R10.AC11", "R10.AC12", "R11.AC2", "R11.AC3", "R12.AC3", "R12.AC4"]
 
-- [ ] 6. Implementare API di lettura e selettore della libreria
+- [x] 6. Implementare API di lettura e selettore della libreria
   - Aggiungere endpoint GET autenticato con validazione parametri, capability edit_posts, gestione errori DB e risultati come testo semplice; nessun endpoint per esportazione immediata o modifica/cancellazione della libreria.
   - Implementare Modal, ricerca con debounce, gestione risposte fuori ordine, paginazione e Riprova. Controllare focus, tastiera e annunci di errore/assenza risultati.
   - Copiare solo testo/URL/fonte in una nuova voce con flag false; nessun ID libreria nel blocco e nessun cambiamento dell’opzione di apertura del destinatario.
@@ -100,7 +100,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "Tests:"
       covers: ["R11.AC1", "R11.AC2", "R11.AC3", "R11.AC4", "R11.AC5", "R11.AC7", "R11.AC8", "R11.AC9", "R11.AC10", "R11.AC11"]
 
-- [ ] 7. Integrare l’esportazione con il solo salvataggio esplicito riuscito
+- [x] 7. Integrare l’esportazione con il solo salvataggio esplicito riuscito
   - Implementare il middleware apiFetch unico e il marker per la sola route nativa del documento corrente durante isSavingPost non-autosave; escludere richieste GET, altre entità, media, autosave e revisioni.
   - Nel hook REST dopo persistenza verificare autenticazione, nonce/capability native e permesso sul documento; acquisire lo snapshot immutabile salvato, analizzare ricorsivamente i blocchi diretti ed esportare soltanto voci valide con flag attivo.
   - Restituire rapporto per richiesta con inseriti/riusati/esclusi/falliti, senza renderlo persistente o corrompere la risposta nativa. Pagina salvata e libreria fallita devono essere distinguibili.
@@ -117,7 +117,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "PHP export-on-save VERIFIED"
       covers: ["R7.AC4", "R10.AC3", "R10.AC4", "R10.AC5", "R10.AC6", "R10.AC7", "R10.AC8", "R10.AC9", "R10.AC10", "R10.AC11", "R10.AC12", "R10.AC13", "R10.AC14", "R10.AC15", "R10.AC16", "R10.AC20", "R12.AC1", "R12.AC2", "R12.AC3"]
 
-- [ ] 8. Scrivere test end-to-end di persistenza, navigazione e riutilizzo
+- [x] 8. Scrivere test end-to-end di persistenza, navigazione e riutilizzo
   - Usare WordPress reale dedicato e Playwright con fixture isolate: due blocchi e due pagine, salvataggio/riapertura con voci incomplete, ordine, toggle e flag differenti.
   - Provare Salva bozza/Pubblica/Aggiorna, autosave, chiusura senza salvataggio, revisione, errore documento, guasto libreria, retry senza modifiche e digitazione durante salvataggio; confrontare il database, non solo i messaggi UI.
   - Salvare una risorsa dalla pagina A, copiarla in B e modificarla con flag spento/acceso verificando le copie preesistenti. Provare pubblico funzionante con tabella indisponibile.
@@ -131,7 +131,7 @@ Build, cache, report e screenshot vengono scritti in directory temporanee estern
       expect_output: "E2E links-resources VERIFIED"
       covers: ["R1.AC3", "R2.AC4", "R5.AC1", "R5.AC2", "R6.AC4", "R7.AC3", "R7.AC4", "R8.AC1", "R8.AC3", "R8.AC5", "R9.AC4", "R9.AC5", "R9.AC6", "R9.AC7", "R9.AC8", "R10.AC3", "R10.AC13", "R10.AC14", "R10.AC15", "R10.AC16", "R10.AC17", "R10.AC18", "R10.AC19", "R11.AC5", "R11.AC6"]
 
-- [ ] 9. Implementare packaging e controlli di compatibilità in CI
+- [x] 9. Implementare packaging e controlli di compatibilità in CI
   - Aggiungere script di ZIP installabile con bootstrap, includes e build, escludendo node_modules, sorgenti di test, credenziali e dati dell’ambiente; controllare percorsi relativi e asset manifest.
   - Implementare verifica di build/installazione in directory temporanee e test automatico che il sito non richieda Node né carichi JavaScript frontend del plugin. Eseguire PHP lint sui file distribuiti.
   - Configurare CI separata per WordPress 6.3/PHP 7.4 e per una coppia WordPress/PHP mantenuta e scelta con versioni esatte all’implementazione. Usare la versione Gutenberg incorporata in ciascun WordPress; non sostituirla silenziosamente con l’ultima.

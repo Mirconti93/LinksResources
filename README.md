@@ -1,72 +1,82 @@
 # Links Resources
 
-Plugin WordPress con un blocco Gutenberg per liste di link con fonte.
+Plugin WordPress con un blocco Gutenberg per liste di link con titolo, testo, URL e fonte. Il frontend mostra `testo (fonte)` con il solo testo cliccabile.
 
-## Stato
+## Funzioni
 
-Implementato soltanto il **task 1**: registrazione, metadati, editor segnaposto,
-modello dei dati e infrastruttura di verifica. L’inserimento/modifica della lista,
-la precompilazione, il rendering pubblico e la libreria **non sono ancora implementati**.
-Il renderer attuale non produce output. Non è un plugin pronto per produzione.
+- Aggiunta/rimozione delle voci, titolo e apertura nella stessa o in una nuova scheda.
+- Precompilazione esplicita da URL, senza contattare il sito remoto.
+- Dati incompleti conservati nell’editor ed esclusi dal rendering pubblico.
+- Libreria condivisa nel singolo sito: flag persistente per voce, esportazione solo dopo il salvataggio esplicito riuscito della pagina. Autosalvataggi e revisioni non esportano autonomamente.
+- Ricerca paginata e riuso come **copia indipendente**, senza sincronizzazione delle altre pagine.
+- Errori della libreria distinti dall’esito del salvataggio della pagina, con possibilità di salvare nuovamente per riprovare.
 
-Specifiche approvate: `.walden/specs/links-resources/`.
+La libreria richiede i permessi nativi di modifica dei contenuti. Non sono presenti endpoint per esportare immediatamente, modificare o cancellare le copie salvate. La disattivazione/disinstallazione non elimina automaticamente i dati; l’attivazione network-wide non è supportata.
 
-## Sviluppo
+## Compatibilità verificata
 
-- Node.js 22 (`nvm use`) e npm >=10; WordPress >=6.3, PHP >=7.4 per il plugin.
-- PHP e WordPress non servono per la prova bootstrap.
+Le coppie esatte sono in `tests/environment/versions.json`:
+
+| Profilo | WordPress / Gutenberg incluso | PHP |
+| --- | --- | --- |
+| Legacy | 6.3 | 7.4.33 |
+| Mantenuto | 7.2 | 8.4.28 |
+
+Le versioni legacy sono soltanto un obiettivo di compatibilità: **non sono consigliate per produzione**. Non viene installato un plugin Gutenberg separato nelle prove.
+
+Il sito non richiede Node.js: lo ZIP contiene PHP e asset compilati. Il bundle editor usa gli script WordPress nativi; nessun JavaScript del plugin è caricato sul frontend. La trasformazione JSX classica usa `wp.element` per compatibilità con WordPress 6.3, che non registra l’handle più recente `react-jsx-runtime`.
+
+## Sviluppo e prove
+
+Node.js >=22 e npm >=10; in CI sono fissati Node 22.23.5 e npm 11.19.1. Installazione esplicita:
 
 ```sh
-npm ci --ignore-scripts
-npm run verify:bootstrap
+npm ci
+node scripts/verify.mjs bootstrap
 ```
 
-La verifica esegue test mirati, lint JS/CSS e build in una directory temporanea,
-poi rimossa. Non avvia container e non genera `build/` nel repository.
-Il runner rifiuta test assenti, falliti, skipped o todo.
+Il bootstrap esegue test mirati, lint JS/CSS e una build temporanea, senza avviare servizi né generare `build/` nel repository. Per una build di sviluppo esplicita: `npm run build`.
 
-```sh
-npm run build       # genera esplicitamente build/ per l’installazione di sviluppo
-npm run test:unit -- --runInBand --runTestsByPath tests/unit/bootstrap.test.js
-```
-
-Il bundle editor usa gli script WordPress nativi tramite asset manifest:
-React e i pacchetti WordPress non vengono incorporati nel plugin.
-L’override `@wordpress/private-apis` nel manifest mantiene un’unica istanza
-nelle dipendenze di sviluppo: generazioni diverse della libreria non condividono
-il registro lock/unlock. L’override non viene distribuito sul sito.
-Jest trasforma anche i moduli ESM uuid/marked usati dalle dipendenze di test.
-
-## Ambiente WordPress di test (non avviato automaticamente)
-
-`.wp-env.json` definisce un’installazione isolata WordPress 6.3/PHP 7.4 sulle
-porte 8888/8889. Richiede un motore compatibile con Docker. `npm run env:start`
-e `npm run env:stop` sono operazioni **esplicite**: non sono chiamate dalle prove.
-Non usare questo ambiente contro un database reale e non collegarlo alla stack Inlay.
-La matrice di compatibilità completa è prevista dal task 9.
-
-I runner PHP/E2E sono predisposti per i task successivi; finché non esistono
-le relative suite e dipendenze terminano con errore, mai con un successo fittizio.
-Le prove PHP richiedono PHPUnit (`composer install` in un runtime PHP dedicato),
-la libreria test WordPress e un `wp-tests-config.php` isolato. Se il runtime è in
-un container, eseguire il runner al suo interno, con gli stessi percorsi montati.
-
-Variabili richieste per le prove di integrazione:
-
-- `LINKS_RESOURCES_TEST_ENV=1` — consenso esplicito all’uso dell’ambiente effimero;
-- `LINKS_RESOURCES_TEST_URL=http://127.0.0.1:8889` — solo loopback e porta dedicata;
-- `LINKS_RESOURCES_TEST_DB=tests_links_resources` — nome test verificato anche dal bootstrap PHP;
-- `WP_TESTS_DIR` — directory della libreria test WordPress con configurazione dedicata;
-- `LINKS_RESOURCES_PHP_BINARY` — facoltativo, percorso PHP (default `php`).
-
-Il database della libreria di test deve esistere con il nome dichiarato: il runner
-non lo crea, non modifica il database di wp-env e non avvia servizi. Il bootstrap
-PHP confronta DB_NAME reale con quello dichiarato prima di avviare i test.
+Le prove PHP e browser richiedono ambienti effimeri dedicati. Preparazione, variabili e comandi sono descritti in **[tests/environment/README.md](tests/environment/README.md)**. Non collegarli a siti reali o alla stack Inlay.
 
 ```sh
 node scripts/verify.mjs php render
+node scripts/verify.mjs php library-db
+node scripts/verify.mjs php library-rest
+node scripts/verify.mjs php export-on-save
 node scripts/verify.mjs e2e links-resources
 ```
 
-Report, screenshot e cache delle prove sono temporanei, esterni al repository.
-I test di integrazione possono scrivere soltanto sul database effimero predisposto.
+Le prove non avviano/arrestano servizi. Falliscono per runtime mancanti, selezioni vuote, errori o test saltati; build, report, screenshot e cache sono esterni al repository.
+
+## ZIP installabile
+
+Con l’ambiente di test configurato:
+
+```sh
+node scripts/package.mjs --verify --output /tmp/links-resources-dist
+```
+
+Il risultato è `/tmp/links-resources-dist/links-resources.zip`. Il percorso di output deve essere esplicitamente **fuori dal repository**.
+
+Il packager usa una allowlist: `links-resources.php`, `includes/*.php` e `build/*`. Esclude sorgenti editor, test, dipendenze di sviluppo, credenziali, dati dell’ambiente e `.walden`. Controlla contenuto/percorso delle voci ZIP e metadati, estrae il pacchetto in un runtime WordPress di test, esegue PHP lint e verifica la registrazione e il rendering senza Node sul sito.
+
+```sh
+node scripts/verify.mjs package
+node scripts/verify.mjs php compatibility
+```
+
+La seconda prova ricostruisce e carica lo ZIP su entrambe le coppie locali ed esegue registrazione, rendering, REST e distinzione salvataggio esplicito/autosave. `LINKS_RESOURCES_TEST_PROFILE=legacy` o `current` seleziona una sola coppia, come nei job CI.
+
+## CI e rilascio
+
+`.github/workflows/plugin-ci.yml` configura controlli JavaScript e matrice Docker sulle versioni esatte. Questi job non sono una pubblicazione: non creano tag, release o deploy. La pipeline remota viene eseguita solo quando attivata su GitHub; la verifica locale non ne certifica l’esecuzione remota.
+
+Le specifiche approvate e le evidenze sono in `.walden/`. Prima di un rilascio o consegna finale, committare codice, specifiche ed evidenze, quindi eseguire:
+
+```sh
+walden verify links-resources
+walden release check links-resources --strict
+```
+
+Il completamento dei task e la creazione di uno ZIP **non equivalgono a una certificazione di rilascio**. Le segnalazioni `npm audit` delle dipendenze di sviluppo richiedono una valutazione separata; non vengono applicati aggiornamenti massivi automatici.

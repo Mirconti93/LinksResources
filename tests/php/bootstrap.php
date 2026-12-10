@@ -17,6 +17,10 @@ if ( ! defined( 'DB_NAME' ) || ! preg_match( '/^(tests?|wordpress_test)(_|$)/', 
 }
 require_once $tests_dir . '/includes/functions.php';
 tests_add_filter( 'muplugins_loaded', function () {
-	require dirname( __DIR__, 2 ) . '/links-resources.php';
+	$plugin = getenv( 'LINKS_RESOURCES_TEST_PLUGIN' );
+	if ( $plugin && ( 0 !== strpos( $plugin, '/tmp/links-resources-package-' ) || false !== strpos( $plugin, '..' ) || ! is_file( $plugin ) ) ) {
+		throw new RuntimeException( 'Only a temporary test package may override the plugin.' );
+	}
+	require $plugin ?: dirname( __DIR__, 2 ) . '/links-resources.php';
 } );
 require $tests_dir . '/includes/bootstrap.php';
